@@ -1,8 +1,29 @@
-# Realme Hidden Features Unhide (ColorOS, no root)
+# Realme / OPPO / OnePlus Hidden Features Unhide (ColorOS, OxygenOS, Realme UI, no root)
 
-**हिंदी:** Realme 14 Pro+ (ColorOS 17, India build, बिना root) पर छिपे या बंद features खोलने के तरीके। हर feature के साथ command, वो क्या करता है, और undo (वापस पहले जैसा करने की command) लिखी है। सब कुछ adb से होता है, जो Termux में phone पर ही चलता है, कोई computer नहीं चाहिए।
+**हिंदी:** Realme (Realme UI), OPPO (ColorOS) और OnePlus (OxygenOS) तीनों का software एक ही base (oplus / ColorOS) पर बना है। इसलिए इस repo के तरीके इन तीनों brands के phones पर काम कर सकते हैं। हर feature के साथ command, वो क्या करता है, और undo (वापस पहले जैसा करने की command) लिखी है। सब कुछ adb से होता है, जो Termux में phone पर ही चलता है, कोई computer और कोई root नहीं चाहिए।
 
-**English:** Ways to unlock or unhide hidden features on a Realme 14 Pro+ (ColorOS 17, India build, not rooted). Every item has the command, what it does, and how to undo it. Everything runs through adb from Termux on the phone itself, no computer needed.
+**English:** Realme (Realme UI), OPPO (ColorOS) and OnePlus (OxygenOS) all run on the same base (oplus / ColorOS). So the methods in this repo can work on phones from all three brands. Every item has the command, what it does, and how to undo it. Everything runs through adb from Termux on the phone itself, no computer and no root needed.
+
+### Supported phones / कौन से phones
+
+| Brand | Software | Status |
+|---|---|---|
+| Realme | Realme UI / ColorOS 17 | ✅ **Tested on Realme 14 Pro+ (ColorOS 17, India build)**: हमने सिर्फ़ इसी phone पर आज़माया (the only phone we tested) |
+| OPPO | ColorOS 15/16/17 | 🔵 शायद चलेगा, हमने test नहीं किया (likely works, not tested by us) |
+| OnePlus | OxygenOS 15/16 (ColorOS base) | 🔵 शायद चलेगा, हमने test नहीं किया। Shelf वाला तरीका OnePlus guides से ही आया है (likely works, not tested by us; the Shelf method itself comes from OnePlus guides) |
+
+**हिंदी, हर phone के लिए नियम:**
+1. कुछ भी बदलने से पहले हर section की **"check first"** command चलाइए, ताकि पता चले कि आपके phone में वो setting या app है या नहीं, और पुरानी value लिख लीजिए।
+2. कुछ गड़बड़ लगे तो उसी section की **undo** command चलाइए, या phone restart कीजिए।
+3. **Package के नाम brand के हिसाब से बदल सकते हैं।** OnePlus पर कई apps `com.oneplus.*` नाम से होते हैं, OPPO/Realme पर `com.coloros.*`, `com.oplus.*`, `com.oppo.*` या `com.heytap.*`। अपने phone का सही नाम ऐसे ढूँढिए:
+   ```
+   adb shell pm list packages | grep -i -E "oneplus|coloros|oplus|oppo|heytap"
+   ```
+
+**English, rules for every phone:**
+1. Before changing anything, run each section's **"check first"** command to see whether your phone has that setting or app, and write down the old value.
+2. If something looks wrong, run that section's **undo**, or restart the phone.
+3. **Package names can differ by brand.** On OnePlus many apps are `com.oneplus.*`; on OPPO/Realme they are `com.coloros.*`, `com.oplus.*`, `com.oppo.*` or `com.heytap.*`. Find your phone's exact name with the command above.
 
 ### Status labels / स्थिति के निशान
 
@@ -368,7 +389,7 @@ exit
 **हिंदी:** `pm list packages -d` में ये packages बंद (disabled) मिले। इन्हें वापस चालू करने की commands एक-एक करके दी गईं। 🟡 हर एक का नतीजा अभी पक्का नहीं लिखा गया।
 **English:** These packages showed up as disabled in `pm list packages -d`. Commands to turn them back on were given one by one. 🟡 The result of each is not confirmed yet.
 
-बंद packages देखने के लिए (list disabled packages):
+**Check first:** बंद packages देखने के लिए (list disabled packages). दूसरे brand के phone पर नाम अलग हो सकते हैं (names may differ on other brands):
 ```
 adb shell pm list packages -d
 ```
@@ -544,4 +565,4 @@ adb shell getprop persist.sys.oplus.anim_level
 
 ---
 
-*Device used: Realme 14 Pro+, ColorOS 17 (India), not rooted. Last updated: Dec 31, 2026.*
+*Tested on: Realme 14 Pro+, ColorOS 17 (India), not rooted. Meant for Realme, OPPO and OnePlus phones on the oplus/ColorOS base. Last updated: Dec 31, 2026.*
