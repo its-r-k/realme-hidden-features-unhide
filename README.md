@@ -23,7 +23,7 @@
 1. [Setup: Termux and adb, step by step (beginner guide)](#1-setup-termux-and-adb-step-by-step-beginner-guide)
 2. [Tips and troubleshooting](#2-tips-and-troubleshooting)
 3. [Shelf on the left swipe page instead of Google Discover ✅](#3-shelf-on-the-left-swipe-page-instead-of-google-discover-)
-   - [Panoramic AOD (full lock-screen AOD) ✅](#3b-panoramic-aod-full-lock-screen-always-on-display-)
+   - [Panoramic AOD: option ✅, lock screen 🟡](#3b-panoramic-aod-full-lock-screen-always-on-display-)
 4. [Re-enabling disabled system packages 🟡](#4-re-enabling-disabled-system-packages-)
 5. [Hidden settings tweaks 🟡](#5-hidden-settings-tweaks-)
 6. [OnePlus users' tweaks, not yet tested on Realme 🔵](#6-oneplus-users-tweaks-not-yet-tested-on-realme-)
@@ -302,11 +302,11 @@ adb shell dumpsys package com.coloros.assistantscreen | grep -A8 DeeplinkBridgeA
 
 ---
 
-## 3B. Panoramic AOD (full lock-screen Always On Display) ✅
+## 3B. Panoramic AOD (full lock-screen Always On Display) ✅🟡
 
-**हिंदी:** Panoramic AOD में Always On Display पूरी lock screen जैसा दिखता है (wallpaper के साथ)। ये feature पहले सिर्फ़ महँगे (flagship) phones में मिलता था। Realme 14 Pro+ पर ये तीन settings बदलने से Settings में Panoramic का option आ गया। **✅ CONFIRMED, Realme 14 Pro+, ColorOS 17, Dec 31 2026।**
+**हिंदी:** Panoramic AOD में Always On Display पूरी lock screen जैसा दिखता है (wallpaper के साथ)। ये feature पहले सिर्फ़ महँगे (flagship) phones में मिलता था। Realme 14 Pro+ पर ये settings बदलने से Settings में Panoramic का option आ गया (**✅ CONFIRMED, ColorOS 17, Dec 31 2026**)। पर lock screen पर ये सच में चलता है या नहीं, ये **🟡 अभी पक्का नहीं**: option on करने के बाद भी lock screen पर नहीं दिखा।
 
-**English:** Panoramic AOD makes Always On Display look like the full lock screen (with the wallpaper). It was a flagship-only feature. On the Realme 14 Pro+, changing three settings made the Panoramic option appear in Settings. **✅ CONFIRMED, Realme 14 Pro+, ColorOS 17, Dec 31 2026.**
+**English:** Panoramic AOD makes Always On Display look like the full lock screen (with the wallpaper). It was a flagship-only feature. On the Realme 14 Pro+, these settings made the Panoramic option appear in Settings (**✅ CONFIRMED, ColorOS 17, Dec 31 2026**). Whether it actually shows on the lock screen is **🟡 not confirmed yet**: with the option on, it did not show on the lock screen.
 
 ### Check first / पहले देखें
 `adb shell` के अंदर (inside `adb shell`):
@@ -334,6 +334,21 @@ exit
 settings put secure oplus_keyguard_panoramic_aod_all_day_support 1
 ```
 फिर phone की Always-on display settings में Panoramic option देखें (then look for the Panoramic option in the Always-on display settings).
+
+### Option on है पर lock screen पर नहीं चल रहा? / Option is on but it doesn't show on the lock screen?
+**हिंदी:** ये आज़माइए (अभी पक्का नहीं कि इनसे चलेगा):
+1. Always-on display का main switch on हो।
+2. AOD style में Panoramic चुना हुआ हो।
+3. Display time "All day" या "Smart" पर हो (Scheduled पर नहीं)।
+4. Battery saver बंद हो, फिर phone restart करें।
+5. अगर फिर भी न चले, तो हो सकता है इस phone का display panel panoramic AOD support न करता हो, तब undo कर दें।
+
+**English:** Try these (not confirmed that they fix it):
+1. Turn the Always-on display master switch on.
+2. Pick Panoramic as the AOD style.
+3. Set display time to "All day" or "Smart" (not Scheduled).
+4. Turn battery saver off, then restart the phone.
+5. If it still doesn't show, the display panel may not support panoramic AOD; run the undo.
 
 ### Undo / वापस पहले जैसा
 ```
@@ -451,7 +466,7 @@ adb shell settings list global | grep -i -E "aod|panoramic"
 
 ### 6a. Always On Display and panoramic (full-screen) AOD
 
-> ✅ **Panoramic AOD अब Realme पर confirmed है, [section 3B](#3b-panoramic-aod-full-lock-screen-always-on-display-) देखें (now confirmed on Realme, see section 3B).** नीचे की बाकी AOD keys (`Setting_AodState` वगैरह) 🔵 अभी untested हैं (the other AOD keys below are still untested).
+> ✅🟡 **Panoramic AOD का option Realme पर आ गया, lock screen पर चलना अभी पक्का नहीं, [section 3B](#3b-panoramic-aod-full-lock-screen-always-on-display-) देखें (option confirmed on Realme, lock screen not yet; see section 3B).** नीचे की बाकी AOD keys (`Setting_AodState` वगैरह) 🔵 अभी untested हैं (the other AOD keys below are still untested).
 **हिंदी:** TrueColorOS project ये keys बताता है जिनसे AOD और panoramic AOD (पूरी lock screen वाला AOD, जो पहले flagship phones में था) खुलता है।
 **English:** The TrueColorOS project lists these keys for AOD and panoramic AOD (the full lock-screen AOD that flagship phones get).
 
