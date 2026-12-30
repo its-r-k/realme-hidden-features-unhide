@@ -21,8 +21,9 @@
 ## Contents
 
 1. [Setup: Termux and adb, step by step (beginner guide)](#1-setup-termux-and-adb-step-by-step-beginner-guide)
-2. [Two tips that save time](#2-two-tips-that-save-time)
+2. [Tips and troubleshooting](#2-tips-and-troubleshooting)
 3. [Shelf on the left swipe page instead of Google Discover ✅](#3-shelf-on-the-left-swipe-page-instead-of-google-discover-)
+   - [Panoramic AOD (full lock-screen AOD) ✅](#3b-panoramic-aod-full-lock-screen-always-on-display-)
 4. [Re-enabling disabled system packages 🟡](#4-re-enabling-disabled-system-packages-)
 5. [Hidden settings tweaks 🟡](#5-hidden-settings-tweaks-)
 6. [OnePlus users' tweaks, not yet tested on Realme 🔵](#6-oneplus-users-tweaks-not-yet-tested-on-realme-)
@@ -205,7 +206,7 @@ adb version
 
 ---
 
-## 2. Two tips that save time
+## 2. Tips and troubleshooting
 
 ### 2a. Termux में लंबी line paste करने पर कट जाती है / Long pasted lines get cut in Termux
 
@@ -226,6 +227,22 @@ exit
 **हिंदी:** ColorOS में `monkey` या input वाली commands पर `SecurityException` आए, तो Developer options में "Disable permission monitoring" on कीजिए। इस phone के ColorOS 17 में ये option नहीं मिला, तो हो सकता है आपके build में भी न हो।
 
 **English:** If `monkey` or input commands fail with `SecurityException` on ColorOS, turn on Developer options > "Disable permission monitoring". On this phone's ColorOS 17 the option was not found, so your build may not have it either.
+
+### 2c. "adb: more than one device/emulator"
+
+**हिंदी:** adb एक से ज़्यादा पुराने connections देख रहा है (अक्सर port बदलने के बाद)। पुराने हटाकर फिर से जोड़िए:
+**English:** adb sees more than one connection (often an old one after the port changed). Clear them and connect again:
+```
+adb devices
+adb disconnect
+adb connect <IP>:<PORT>
+adb devices
+```
+
+### 2d. "cmd: Failure calling service settings: Failed transaction (2147483646)"
+
+**हिंदी:** मतलब command Termux में ही चल गई (prompt `~ $`), phone के adb shell के अंदर नहीं। पहले `adb shell` चलाइए। अंदर पहुँचने पर prompt phone के नाम जैसा दिखता है (जैसे `device-name:/ $`), फिर command चलाइए। या command के आगे `adb shell` लगाइए।
+**English:** The command ran in Termux itself (prompt `~ $`) instead of inside the phone's adb shell. Run `adb shell` first; inside, the prompt looks like `device-name:/ $`. Then run the command. Or put `adb shell` in front of it.
 
 ---
 
@@ -282,6 +299,52 @@ Deep links ढूँढने वाली command (to list Shelf's deep links):
 ```
 adb shell dumpsys package com.coloros.assistantscreen | grep -A8 DeeplinkBridgeActivity | grep -i -E "scheme|authority|path"
 ```
+
+---
+
+## 3B. Panoramic AOD (full lock-screen Always On Display) ✅
+
+**हिंदी:** Panoramic AOD में Always On Display पूरी lock screen जैसा दिखता है (wallpaper के साथ)। ये feature पहले सिर्फ़ महँगे (flagship) phones में मिलता था। Realme 14 Pro+ पर ये तीन settings बदलने से Settings में Panoramic का option आ गया। **✅ CONFIRMED, Realme 14 Pro+, ColorOS 17, Dec 31 2026।**
+
+**English:** Panoramic AOD makes Always On Display look like the full lock screen (with the wallpaper). It was a flagship-only feature. On the Realme 14 Pro+, changing three settings made the Panoramic option appear in Settings. **✅ CONFIRMED, Realme 14 Pro+, ColorOS 17, Dec 31 2026.**
+
+### Check first / पहले देखें
+`adb shell` के अंदर (inside `adb shell`):
+```
+settings list secure | grep -i panoramic
+```
+इस phone पर ये दिखा था (this phone showed):
+```
+oplus_keyguard_panoramic_aod_all_day_support=0
+oplus_keyguard_panoramic_aod_support=0
+panoramic_aod_enable=0
+panoramic_aod_rate=2000
+panoramic_forced_disable_state=0
+```
+
+### Enable / चालू करें
+```
+adb shell
+settings put secure oplus_keyguard_panoramic_aod_support 1
+settings put secure panoramic_aod_enable 1
+exit
+```
+पूरे दिन वाला panoramic AOD चाहिए तो ये भी (optional, all day; uses more battery / battery ज़्यादा खर्च होगी):
+```
+settings put secure oplus_keyguard_panoramic_aod_all_day_support 1
+```
+फिर phone की Always-on display settings में Panoramic option देखें (then look for the Panoramic option in the Always-on display settings).
+
+### Undo / वापस पहले जैसा
+```
+adb shell
+settings put secure oplus_keyguard_panoramic_aod_support 0
+settings put secure panoramic_aod_enable 0
+settings put secure oplus_keyguard_panoramic_aod_all_day_support 0
+exit
+```
+
+**Source:** key names from TrueColorOS: https://github.com/thedeadunknown/TrueColorOS
 
 ---
 
@@ -386,7 +449,9 @@ adb shell settings list global | grep -i -E "aod|panoramic"
 ```
 जिस namespace में key मिले, उसी में `settings put` करें, और पुरानी value लिख लें, ताकि undo में वही डाल सकें (use the namespace where the key shows up, and write down the old value so the undo can restore it).
 
-### 6a. Always On Display and panoramic (full-screen) AOD 🔵
+### 6a. Always On Display and panoramic (full-screen) AOD
+
+> ✅ **Panoramic AOD अब Realme पर confirmed है, [section 3B](#3b-panoramic-aod-full-lock-screen-always-on-display-) देखें (now confirmed on Realme, see section 3B).** नीचे की बाकी AOD keys (`Setting_AodState` वगैरह) 🔵 अभी untested हैं (the other AOD keys below are still untested).
 **हिंदी:** TrueColorOS project ये keys बताता है जिनसे AOD और panoramic AOD (पूरी lock screen वाला AOD, जो पहले flagship phones में था) खुलता है।
 **English:** The TrueColorOS project lists these keys for AOD and panoramic AOD (the full lock-screen AOD that flagship phones get).
 
