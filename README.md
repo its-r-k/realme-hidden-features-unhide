@@ -20,7 +20,7 @@
 
 ## Contents
 
-1. [Setup: adb in Termux over wireless debugging](#1-setup-adb-in-termux-over-wireless-debugging)
+1. [Setup: Termux and adb, step by step (beginner guide)](#1-setup-termux-and-adb-step-by-step-beginner-guide)
 2. [Two tips that save time](#2-two-tips-that-save-time)
 3. [Shelf on the left swipe page instead of Google Discover ✅](#3-shelf-on-the-left-swipe-page-instead-of-google-discover-)
 4. [Re-enabling disabled system packages 🟡](#4-re-enabling-disabled-system-packages-)
@@ -31,32 +31,177 @@
 
 ---
 
-## 1. Setup: adb in Termux over wireless debugging
+## 1. Setup: Termux and adb, step by step (beginner guide)
 
-**हिंदी:** phone अपने आप से ही wireless debugging पर जुड़ता है।
-**English:** The phone connects to itself over wireless debugging.
+**हिंदी:** ये पूरा setup एक बार करना है। इसके बाद phone अपने आप से ही (Wi-Fi पर) adb से जुड़ जाता है, और इस repo की सारी commands Termux में चलती हैं। कोई computer नहीं चाहिए, root नहीं चाहिए।
 
-1. **Developer options चालू करें / Turn on Developer options:** Settings > About device > Version > "Build number" पर 7 बार tap करें (tap Build number 7 times).
-2. **Wireless debugging चालू करें / Turn on Wireless debugging:** Settings > Additional settings > Developer options > Wireless debugging.
-3. **Termux में adb install करें / Install adb in Termux:**
-   ```
-   pkg update
-   pkg install android-tools
-   ```
-4. **Pair करें / Pair:** Wireless debugging में "Pair device with pairing code" खोलें। Split screen या floating window में Termux खोलकर (open Termux side by side):
+**English:** You do this setup once. After it, the phone connects to itself over Wi-Fi with adb, and every command in this repo runs in Termux. No computer, no root.
+
+> 📝 नीचे `<IP>`, `<PAIRING_PORT>`, `<PORT>` और `<CODE>` सिर्फ़ जगह भरने के निशान हैं। इनकी जगह वही लिखिए जो आपके phone की screen पर दिखे (these are placeholders; type what your own phone shows).
+
+### Step 1: Termux डाउनलोड करें / Download Termux
+
+**हिंदी:**
+1. Phone के browser में Termux का official GitHub page खोलें: https://github.com/termux/termux-app/releases
+2. सबसे ऊपर वाली (Latest) release में **Assets** खोलें।
+3. वो file डाउनलोड करें जिसके नाम के आख़िर में **`arm64-v8a.apk`** लिखा हो। Realme 14 Pro+ का processor arm64 है, तो यही सही file है।
+4. चाहें तो F-Droid से भी ले सकते हैं: https://f-droid.org/packages/com.termux/
+5. **Play Store वाला Termux न लें।** वो अलग build है और पुराने guides उसके साथ ठीक से नहीं चलते। और GitHub और F-Droid वाले builds को आपस में न मिलाएँ: एक से install किया हो तो plugins (जैसे Termux:API) भी उसी जगह से लें, वरना install नहीं होंगे।
+
+**English:**
+1. Open Termux's official GitHub releases page in the phone's browser: https://github.com/termux/termux-app/releases
+2. Open **Assets** under the newest (Latest) release.
+3. Download the file whose name ends in **`arm64-v8a.apk`**. The Realme 14 Pro+ has an arm64 processor, so this is the right one.
+4. F-Droid works too: https://f-droid.org/packages/com.termux/
+5. **Don't use the Play Store Termux.** It's a different build, and older guides don't match it. Also don't mix GitHub and F-Droid builds: plugins such as Termux:API must come from the same place as Termux itself, or they won't install.
+
+### Step 2: Termux install करें / Install Termux
+
+**हिंदी:**
+1. डाउनलोड हुई APK पर tap करें।
+2. Phone "unknown apps" की permission माँगे, तो browser (या file manager) के लिए **Allow from this source** on करें।
+3. Install पर tap करें, फिर Termux खोलें। पहली बार वो कुछ सेकंड setup करेगा, इंतज़ार करें।
+4. Battery वाली रोक हटाएँ, ताकि Termux बीच में बंद न हो: Settings > Apps > Termux > Battery > **Allow background activity** (या Unrestricted)।
+
+**English:**
+1. Tap the downloaded APK.
+2. If the phone asks about "unknown apps", turn on **Allow from this source** for your browser (or file manager).
+3. Tap Install, then open Termux. The first launch sets itself up for a few seconds; wait for it.
+4. Remove the battery limit so Termux isn't killed mid-way: Settings > Apps > Termux > Battery > **Allow background activity** (or Unrestricted).
+
+### Step 3: Termux update करें और adb install करें / Update Termux and install adb
+
+Termux में ये एक-एक करके चलाइए (run these one at a time in Termux). कोई सवाल पूछे (`[Y/n]` या कोई file रखने का), तो Enter दबा दीजिए (press Enter for the default):
+
+```
+pkg update && pkg upgrade
+```
+```
+pkg install android-tools
+```
+
+Check करें कि adb आ गया (check that adb is installed):
+```
+adb version
+```
+"Android Debug Bridge version ..." दिखे तो ठीक है (if you see it, you're set).
+
+> **हिंदी:** `pkg update` पर mirror वाला error आए, तो `termux-change-repo` चलाकर कोई दूसरा mirror चुनें और फिर से `pkg update` करें।
+> **English:** If `pkg update` shows a mirror error, run `termux-change-repo`, pick another mirror, then run `pkg update` again.
+
+### Step 4: Developer options चालू करें / Turn on Developer options (Realme / ColorOS)
+
+**हिंदी:**
+1. **Settings > About device** खोलें।
+2. **Version** पर जाएँ।
+3. **Build number** पर लगातार 7 बार tap करें। Phone का lock (PIN/pattern) माँगे तो डालें।
+4. "You are now a developer" जैसा message आएगा।
+5. अब Developer options यहाँ मिलेंगे: **Settings > Additional settings > Developer options**।
+
+**English:**
+1. Open **Settings > About device**.
+2. Go to **Version**.
+3. Tap **Build number** 7 times in a row. Enter your screen lock if asked.
+4. You'll see a message like "You are now a developer".
+5. Developer options are now at **Settings > Additional settings > Developer options**.
+
+### Step 5: Developer options में ये चालू करें / Turn these on in Developer options
+
+**हिंदी:**
+1. सबसे ऊपर **Developer options** का main switch on करें।
+2. **USB debugging** on करें (Wireless debugging के लिए ये ज़रूरी हो सकता है)।
+3. **Wireless debugging** on करें। Phone **Wi-Fi से जुड़ा होना चाहिए** (कोई भी Wi-Fi, या दूसरे phone का hotspot), वरना ये on नहीं होगा। "Allow wireless debugging on this network?" पूछे तो Allow करें।
+4. अगर list में **Disable permission monitoring** मिले, तो उसे भी on कर दें। ये ColorOS में कुछ adb commands (जैसे monkey, input) को चलने देता है। कई ColorOS 17 builds में ये option नहीं होता, तो न मिले तो कोई बात नहीं।
+5. (Optional) **Disable adb authorization timeout** on करने से adb की permission जल्दी ख़त्म नहीं होती।
+
+**English:**
+1. Turn on the main **Developer options** switch at the top.
+2. Turn on **USB debugging** (wireless debugging may need it).
+3. Turn on **Wireless debugging**. The phone **must be on Wi-Fi** (any Wi-Fi, or another phone's hotspot) or it won't switch on. Tap Allow if it asks "Allow wireless debugging on this network?".
+4. If you find **Disable permission monitoring**, turn it on too. On ColorOS it lets some adb commands (such as monkey and input) work. Many ColorOS 17 builds don't have it, so it's fine if it's missing.
+5. (Optional) **Disable adb authorization timeout** stops adb's permission from expiring.
+
+### Step 6: Split screen या floating window में Termux खोलें / Open Termux side by side
+
+**हिंदी:** Pairing code वाली window तभी तक खुली रहती है जब तक आप Settings में हैं। दूसरे app पर जाते ही code बंद हो जाता है। इसलिए Settings और Termux दोनों एक साथ screen पर रखें:
+- Recent apps खोलें, Termux के ऊपर वाले menu (⋮) में **Split screen** या **Floating window** चुनें, और दूसरी तरफ़ Settings > Wireless debugging खोलें।
+
+**English:** The pairing-code window only stays open while you're in Settings; switching apps closes it. So keep Settings and Termux on screen together:
+- Open Recent apps, use Termux's menu (⋮) to pick **Split screen** or **Floating window**, and open Settings > Wireless debugging in the other half.
+
+### Step 7: Pair करें (सिर्फ़ पहली बार) / Pair (first time only)
+
+**हिंदी:**
+1. Wireless debugging में **Pair device with pairing code** पर tap करें।
+2. वहाँ एक **6 अंकों का code** और **IP address & port** दिखेगा। ध्यान दें: ये pairing वाला port है।
+3. Termux में (अपने phone पर दिखे IP और port से):
    ```
    adb pair <IP>:<PAIRING_PORT>
    ```
-   फिर वहाँ दिखा 6 अंकों का code डालें (type the 6-digit code shown).
-5. **Connect करें / Connect:** Wireless debugging वाले main screen पर जो IP और port दिखे (this port is different from the pairing port):
+4. "Enter pairing code" आए तो वो 6 अंकों का `<CODE>` लिखें और Enter दबाएँ।
+5. "Successfully paired" दिखे तो pairing हो गई। Settings में "Paired devices" में Termux/adb दिखेगा।
+
+**English:**
+1. In Wireless debugging, tap **Pair device with pairing code**.
+2. It shows a **6-digit code** and an **IP address & port**. Note: this is the pairing port.
+3. In Termux (with the IP and port your phone shows):
+   ```
+   adb pair <IP>:<PAIRING_PORT>
+   ```
+4. When it says "Enter pairing code", type the 6-digit `<CODE>` and press Enter.
+5. "Successfully paired" means it worked. It will show under "Paired devices" in Settings.
+
+### Step 8: Connect करें / Connect
+
+**हिंदी:**
+1. Pairing वाली window बंद करें और Wireless debugging के main screen पर देखें: वहाँ **IP address & Port** लिखा होगा। **ये port pairing वाले port से अलग होता है।**
+2. Termux में:
    ```
    adb connect <IP>:<PORT>
+   ```
+3. Check करें:
+   ```
    adb devices
    ```
-   `device` लिखा दिखे तो जुड़ गया (if it says `device`, you are connected).
+4. List में आपका device और उसके आगे **`device`** लिखा हो, तो सब तैयार है। `unauthorized` दिखे तो phone की screen पर आई "Allow" वाली popup देखें। `offline` दिखे तो `adb disconnect` करके फिर से connect करें।
 
-> **हिंदी:** Wireless debugging बंद-चालू करने पर port बदल जाता है, तब फिर से `adb connect` करना होगा।
-> **English:** The port changes whenever wireless debugging is toggled, so run `adb connect` again.
+**English:**
+1. Close the pairing window and look at the main Wireless debugging screen: it shows an **IP address & Port**. **This port is different from the pairing port.**
+2. In Termux:
+   ```
+   adb connect <IP>:<PORT>
+   ```
+3. Check:
+   ```
+   adb devices
+   ```
+4. If your device shows with **`device`** next to it, you're ready. If it says `unauthorized`, look for the Allow popup on the phone. If it says `offline`, run `adb disconnect` and connect again.
+
+### Step 9: अगली बार / Next time
+
+**हिंदी:** Pairing दोबारा नहीं करनी पड़ती। पर Wireless debugging बंद-चालू करने, Wi-Fi बदलने या phone restart करने पर port बदल जाता है। तब सिर्फ़ Step 8 दोहराइए: Wireless debugging on करें, नया port देखें, `adb connect <IP>:<PORT>`।
+
+**English:** You don't need to pair again. But the port changes when you toggle wireless debugging, change Wi-Fi or restart. Then just repeat Step 8: turn on wireless debugging, read the new port, `adb connect <IP>:<PORT>`.
+
+### Step 10: Commands चलाने का तरीका / How to run the commands
+
+**हिंदी:** इस repo की commands दो तरीके से चला सकते हैं:
+- **एक-एक line:** हर command के आगे `adb shell` लगा है, उसे सीधे Termux में paste करें।
+- **लंबी line कट जाए तो (Termux paste tip):** Termux कभी-कभी paste की हुई लंबी line का शुरू का हिस्सा खा जाता है। तब पहले `adb shell` अकेले चलाएँ, अंदर `adb shell` हटाकर छोटी command लिखें, और आख़िर में `exit`:
+  ```
+  adb shell
+  settings put secure assistant_screen_type 1
+  settings put secure assistant_screen_type_left_enable 1
+  exit
+  ```
+
+**English:** You can run this repo's commands two ways:
+- **One line at a time:** every command starts with `adb shell`; paste it straight into Termux.
+- **If a long line gets cut (Termux paste tip):** Termux sometimes drops the start of a long pasted line. Then run `adb shell` alone first, type the short command inside without the `adb shell` prefix, and finish with `exit` (example above).
+
+### Safety / सावधानी
+- **हिंदी:** काम ख़त्म होने पर Wireless debugging बंद कर दें। Pairing code या port किसी को न बताएँ। इस repo की हर command का undo साथ में लिखा है।
+- **English:** Turn wireless debugging off when you're done. Don't share your pairing code or port with anyone. Every command in this repo lists its undo.
 
 ---
 
@@ -313,6 +458,7 @@ adb shell getprop persist.sys.oplus.anim_level
 - OnePlus Shelf guide (gadgetstouse): https://gadgetstouse.com/blog/2025/12/05/enable-oneplus-shelf-feature/
 - OnePlus Discover to Shelf (droidwin): https://droidwin.com/oneplus-disable-google-discover-and-replace-it-with-shelf/
 - TrueColorOS (AOD, panoramic AOD, blur keys): https://github.com/thedeadunknown/TrueColorOS
+- Termux official releases: https://github.com/termux/termux-app/releases
 - ColorOS advanced settings, Shizuku tools (note.com): https://note.com/clean_ixia3492/n/n99d9f719140e
 - bluryy (root module, listed only to explain 6c): https://github.com/Sairb1/bluryy
 
